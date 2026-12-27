@@ -8,6 +8,10 @@ shows the **STaPPER van de dag** and has a small photo/video feed.
 
 ## Set up once
 
+> 🇧🇪 Step-by-step in Dutch for the parent: **[STAPPENPLAN.md](STAPPENPLAN.md)**.
+> The script `scripts/build-apk.ps1` does steps 2 automatically on Windows;
+> `scripts/update.ps1` pushes over-the-air updates (EAS Update, channel `preview`).
+
 ### 1. Supabase
 1. Create a free project at https://supabase.com (region: EU / Frankfurt).
 2. SQL Editor → paste and run `supabase/schema.sql`.
