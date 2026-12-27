@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { View, Text, TextInput, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { supabase, nameToEmail } from '../lib/supabase';
-import { colors } from '../theme';
+import { colors, fonts } from '../theme';
+import { NeonButton, Tag } from '../ui';
 
 export default function LoginScreen() {
   const [name, setName] = useState('');
@@ -16,17 +17,27 @@ export default function LoginScreen() {
       email: nameToEmail(name),
       password,
     });
-    if (error) setError('Naam of wachtwoord klopt niet.');
+    if (error) setError('Nope. Naam of wachtwoord klopt niet.');
     setBusy(false);
   }
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.logo}>STaPP</Text>
-      <Text style={styles.sub}>Wie is de STaPPER van de dag?</Text>
+      <View style={styles.logoBlock}>
+        <Text style={styles.logo}>
+          ST<Text style={{ color: colors.pink }}>a</Text>PP
+        </Text>
+        <View style={styles.tagPos}>
+          <Tag color={colors.lime} rotate={-8} size={22}>
+            ride the city
+          </Tag>
+        </View>
+      </View>
+
+      <Text style={styles.label}>WIE RIJDT ER?</Text>
       <TextInput
         style={styles.input}
-        placeholder="Je naam"
+        placeholder="je naam"
         placeholderTextColor={colors.muted}
         autoCapitalize="none"
         value={name}
@@ -34,32 +45,41 @@ export default function LoginScreen() {
       />
       <TextInput
         style={styles.input}
-        placeholder="Wachtwoord"
+        placeholder="wachtwoord"
         placeholderTextColor={colors.muted}
         secureTextEntry
         value={password}
         onChangeText={setPassword}
       />
       {error && <Text style={styles.error}>{error}</Text>}
-      <Pressable style={styles.button} onPress={login} disabled={busy || !name || !password}>
-        {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Inloggen</Text>}
-      </Pressable>
+      <NeonButton label="Let's go →" onPress={login} busy={busy} disabled={!name || !password} style={{ marginTop: 8 }} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, justifyContent: 'center', padding: 24, gap: 12 },
-  logo: { color: colors.accent, fontSize: 56, fontWeight: '900', textAlign: 'center' },
-  sub: { color: colors.muted, textAlign: 'center', marginBottom: 24 },
+  wrap: { flex: 1, justifyContent: 'center', padding: 28, gap: 12 },
+  logoBlock: { alignItems: 'center', marginBottom: 40 },
+  logo: {
+    fontFamily: fonts.display,
+    color: colors.text,
+    fontSize: 96,
+    letterSpacing: 2,
+    textShadowColor: colors.pink,
+    textShadowOffset: { width: 5, height: 5 },
+    textShadowRadius: 1,
+  },
+  tagPos: { position: 'absolute', bottom: -14, right: 30 },
+  label: { fontFamily: fonts.display, color: colors.muted, fontSize: 16, letterSpacing: 2 },
   input: {
     backgroundColor: colors.card,
     color: colors.text,
-    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: colors.line,
+    borderRadius: 4,
     padding: 16,
     fontSize: 18,
+    fontFamily: fonts.body,
   },
-  error: { color: colors.danger, textAlign: 'center' },
-  button: { backgroundColor: colors.accent, borderRadius: 12, padding: 16, alignItems: 'center' },
-  buttonText: { color: '#fff', fontSize: 18, fontWeight: '700' },
+  error: { color: colors.pink, fontFamily: fonts.bodyBold, textAlign: 'center' },
 });

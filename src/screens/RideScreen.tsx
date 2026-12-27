@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react';
-import { View, Text, Pressable, StyleSheet, Alert } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Alert, ScrollView } from 'react-native';
 import { subscribe, startRide, stopRide, requestPermissions, ActiveRide, FinishedRide } from '../lib/tracker';
 import { avgSpeedKmh, MIN_DISTANCE_FOR_AVG_M } from '../lib/speed';
 import { Sport, sportEmoji } from '../lib/supabase';
-import { colors } from '../theme';
+import { colors, fonts } from '../theme';
+import { Sticker, Tag, Title, Body } from '../ui';
 
 const fmtTime = (s: number) =>
   `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+// Speed → vibe colour, so the big number "heats up" the faster you go.
+const speedColor = (kmh: number) =>
+  kmh >= 25 ? colors.pink : kmh >= 15 ? colors.orange : kmh >= 5 ? colors.lime : colors.text;
 
 export default function RideScreen() {
   const [ride, setRide] = useState<ActiveRide | null>(null);
@@ -46,105 +51,163 @@ export default function RideScreen() {
     const s = ride.stats;
     return (
       <View style={styles.wrap}>
-        <Text style={styles.label}>{sportEmoji(ride.sport)} Nu</Text>
-        <Text style={styles.speed}>{s.currentSpeedKmh.toFixed(1)}</Text>
-        <Text style={styles.unit}>km/u</Text>
-        {!s.lastFix && <Text style={styles.hint}>GPS zoeken… ga even buiten staan 📡</Text>}
-        <View style={styles.row}>
-          <Stat label="Top" value={s.maxSpeedKmh.toFixed(1)} />
-          <Stat label="Gemiddeld" value={avgSpeedKmh(s).toFixed(1)} />
-          <Stat label="Afstand" value={(s.distanceM / 1000).toFixed(2)} unit="km" />
+        <View style={styles.liveRow}>
+          <View style={styles.liveDot} />
+          <Text style={styles.live}>LIVE · {ride.sport === 'step' ? 'STEP' : 'SKATE'} {sportEmoji(ride.sport)}</Text>
         </View>
-        <Text style={styles.hint}>Tijd in beweging {fmtTime(s.movingTimeS)} · telefoon mag in je zak</Text>
-        <Pressable style={[styles.big, { backgroundColor: colors.danger }]} onPress={onStop} disabled={busy}>
-          <Text style={styles.bigText}>STOP</Text>
-        </Pressable>
+
+        <View style={styles.speedBlock}>
+          <Text style={[styles.speed, { color: speedColor(s.currentSpeedKmh) }]}>
+            {s.currentSpeedKmh.toFixed(0)}
+          </Text>
+          <Text style={styles.unit}>KM/U</Text>
+        </View>
+
+        {!s.lastFix && <Tag color={colors.cyan} rotate={-2}>gps zoeken… even naar buiten 📡</Tag>}
+
+        <View style={styles.row}>
+          <Stat label="TOP" value={s.maxSpeedKmh.toFixed(1)} color={colors.pink} rotate={-2} />
+          <Stat label="GEM" value={avgSpeedKmh(s).toFixed(1)} color={colors.cyan} rotate={1.5} />
+          <Stat label="KM" value={(s.distanceM / 1000).toFixed(2)} color={colors.lime} rotate={-1} />
+        </View>
+
+        <Body style={styles.hint}>⏱ {fmtTime(s.movingTimeS)} onderweg · gsm mag in je zak</Body>
+
+        <BigButton label="STOP" color={colors.pink} onPress={onStop} disabled={busy} />
       </View>
     );
   }
 
   return (
-    <View style={styles.wrap}>
-      <Text style={styles.title}>Klaar om te rijden?</Text>
-      <View style={styles.row}>
-        {(['step', 'skate'] as Sport[]).map((sp) => (
-          <Pressable
-            key={sp}
-            onPress={() => setSport(sp)}
-            style={[styles.sport, sport === sp && { borderColor: colors.accent }]}
-          >
-            <Text style={{ fontSize: 40 }}>{sportEmoji(sp)}</Text>
-            <Text style={styles.sportText}>{sp === 'step' ? 'Step' : 'Skate'}</Text>
-          </Pressable>
-        ))}
+    <ScrollView contentContainerStyle={styles.wrap}>
+      <View style={{ alignItems: 'center' }}>
+        <Title style={{ fontSize: 44 }}>Ready to ride?</Title>
+        <Tag color={colors.lime} rotate={-4}>kies je board</Tag>
       </View>
-      <Pressable style={styles.big} onPress={onStart} disabled={busy}>
-        <Text style={styles.bigText}>START</Text>
-      </Pressable>
+
+      <View style={styles.row}>
+        {(['step', 'skate'] as Sport[]).map((sp, i) => {
+          const active = sport === sp;
+          return (
+            <Pressable key={sp} onPress={() => setSport(sp)}>
+              <Sticker
+                shadow={active ? (sp === 'step' ? colors.lime : colors.pink) : colors.line}
+                rotate={i === 0 ? -3 : 3}
+              >
+                <View style={styles.sport}>
+                  <Text style={{ fontSize: 44 }}>{sportEmoji(sp)}</Text>
+                  <Text style={[styles.sportText, active && { color: sp === 'step' ? colors.lime : colors.pink }]}>
+                    {sp === 'step' ? 'STEP' : 'SKATE'}
+                  </Text>
+                </View>
+              </Sticker>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <BigButton label={'SEND\nIT'} color={colors.lime} onPress={onStart} disabled={busy} />
+
       {last && (
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Laatste rit {sportEmoji(last.sport)}</Text>
-          <Text style={styles.cardLine}>🏁 Top: {last.max_speed_kmh} km/u</Text>
-          <Text style={styles.cardLine}>
-            ⚡ Gemiddeld:{' '}
-            {last.distance_m >= MIN_DISTANCE_FOR_AVG_M ? `${last.avg_speed_kmh} km/u` : 'rit korter dan 500 m'}
-          </Text>
-          <Text style={styles.cardLine}>📏 Afstand: {(last.distance_m / 1000).toFixed(2)} km</Text>
+        <Sticker shadow={last.flagged ? colors.pink : colors.cyan} style={{ alignSelf: 'stretch' }}>
+          <Title style={{ fontSize: 24 }}>Laatste rit {sportEmoji(last.sport)}</Title>
+          <ResultLine label="TOP" value={`${last.max_speed_kmh} km/u`} />
+          <ResultLine
+            label="GEMIDDELD"
+            value={last.distance_m >= MIN_DISTANCE_FOR_AVG_M ? `${last.avg_speed_kmh} km/u` : 'te kort (<500 m)'}
+          />
+          <ResultLine label="AFSTAND" value={`${(last.distance_m / 1000).toFixed(2)} km`} />
           {last.flagged && (
-            <Text style={[styles.cardLine, { color: colors.danger }]}>
-              🚗 Veel te snel gemeten, telt niet mee voor het scorebord
-            </Text>
+            <Tag color={colors.pink} rotate={-2}>
+              turbo-modus? 🚗 telt niet mee
+            </Tag>
           )}
-          {last.distance_m < 20 && <Text style={styles.cardLine}>Te kort om op te slaan.</Text>}
-        </View>
+          {last.distance_m < 20 && <Body style={{ color: colors.muted }}>Te kort om op te slaan.</Body>}
+        </Sticker>
       )}
-    </View>
+    </ScrollView>
   );
 }
 
-function Stat({ label, value, unit = 'km/u' }: { label: string; value: string; unit?: string }) {
+function BigButton({ label, color, onPress, disabled }: {
+  label: string;
+  color: string;
+  onPress: () => void;
+  disabled?: boolean;
+}) {
   return (
-    <View style={styles.stat}>
-      <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.statUnit}>{unit}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
+    <Pressable onPress={onPress} disabled={disabled} style={{ marginTop: 8 }}>
+      {({ pressed }) => (
+        <View>
+          <View style={[styles.bigShadow]} />
+          <View
+            style={[
+              styles.big,
+              { backgroundColor: color, transform: pressed ? [{ translateX: 6 }, { translateY: 6 }] : [] },
+            ]}
+          >
+            <Text style={styles.bigText}>{label}</Text>
+          </View>
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+function Stat({ label, value, color, rotate }: { label: string; value: string; color: string; rotate: number }) {
+  return (
+    <Sticker shadow={color} rotate={rotate}>
+      <View style={styles.stat}>
+        <Text style={[styles.statValue, { color }]}>{value}</Text>
+        <Text style={styles.statLabel}>{label}</Text>
+      </View>
+    </Sticker>
+  );
+}
+
+function ResultLine({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.resultLine}>
+      <Text style={styles.resultLabel}>{label}</Text>
+      <Text style={styles.resultValue}>{value}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20, gap: 16 },
-  title: { color: colors.text, fontSize: 28, fontWeight: '800' },
-  label: { color: colors.muted, fontSize: 18 },
-  speed: { color: colors.text, fontSize: 110, fontWeight: '900', lineHeight: 120 },
-  unit: { color: colors.muted, fontSize: 20, marginTop: -12 },
-  hint: { color: colors.muted, textAlign: 'center' },
-  row: { flexDirection: 'row', gap: 12 },
-  stat: { backgroundColor: colors.card, borderRadius: 14, padding: 12, alignItems: 'center', minWidth: 100 },
-  statValue: { color: colors.accent2, fontSize: 26, fontWeight: '800' },
-  statUnit: { color: colors.muted, fontSize: 12 },
-  statLabel: { color: colors.text, fontSize: 14, marginTop: 4 },
-  sport: {
-    backgroundColor: colors.card,
-    borderRadius: 16,
-    padding: 18,
-    alignItems: 'center',
-    borderWidth: 3,
-    borderColor: 'transparent',
-    minWidth: 120,
-  },
-  sportText: { color: colors.text, fontSize: 16, fontWeight: '700', marginTop: 4 },
-  big: {
-    backgroundColor: colors.accent,
+  wrap: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 20, gap: 22 },
+  liveRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  liveDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.pink },
+  live: { fontFamily: fonts.display, color: colors.text, fontSize: 18, letterSpacing: 2 },
+  speedBlock: { alignItems: 'center' },
+  speed: { fontFamily: fonts.display, fontSize: 170, lineHeight: 190 },
+  unit: { fontFamily: fonts.display, color: colors.muted, fontSize: 22, letterSpacing: 4, marginTop: -16 },
+  hint: { color: colors.muted, textAlign: 'center', fontSize: 14 },
+  row: { flexDirection: 'row', gap: 16 },
+  stat: { alignItems: 'center', minWidth: 72 },
+  statValue: { fontFamily: fonts.display, fontSize: 30 },
+  statLabel: { fontFamily: fonts.bodyBold, color: colors.text, fontSize: 12, letterSpacing: 2 },
+  sport: { alignItems: 'center', minWidth: 100, paddingVertical: 4 },
+  sportText: { fontFamily: fonts.display, color: colors.text, fontSize: 22, letterSpacing: 2, marginTop: 4 },
+  bigShadow: {
+    position: 'absolute',
     width: 200,
     height: 200,
     borderRadius: 100,
+    backgroundColor: colors.text,
+    transform: [{ translateX: 6 }, { translateY: 6 }],
+  },
+  big: {
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    borderWidth: 3,
+    borderColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 8,
   },
-  bigText: { color: '#fff', fontSize: 36, fontWeight: '900' },
-  card: { backgroundColor: colors.card, borderRadius: 14, padding: 16, alignSelf: 'stretch', gap: 4 },
-  cardTitle: { color: colors.text, fontSize: 18, fontWeight: '800', marginBottom: 4 },
-  cardLine: { color: colors.text, fontSize: 15 },
+  bigText: { fontFamily: fonts.display, color: colors.ink, fontSize: 48, lineHeight: 52, textAlign: 'center', letterSpacing: 2 },
+  resultLine: { flexDirection: 'row', justifyContent: 'space-between' },
+  resultLabel: { fontFamily: fonts.bodyBold, color: colors.muted, letterSpacing: 2, fontSize: 13 },
+  resultValue: { fontFamily: fonts.display, color: colors.text, fontSize: 20 },
 });

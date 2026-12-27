@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { View, Text, ScrollView, RefreshControl, Pressable, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, RefreshControl, StyleSheet } from 'react-native';
 import { supabase } from '../lib/supabase';
 import { flushPending } from '../lib/tracker';
-import { colors } from '../theme';
+import { colors, fonts } from '../theme';
+import { Sticker, Tag, Title, Body, Chip } from '../ui';
 
 type Row = {
   user_id: string;
@@ -54,79 +55,80 @@ export default function LeaderboardScreen() {
   return (
     <ScrollView
       contentContainerStyle={styles.wrap}
-      refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor="#fff" />}
+      refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.lime} />}
     >
       <View style={styles.days}>
-        {[
-          [-1, 'Gisteren'],
-          [0, 'Vandaag'],
-        ].map(([off, label]) => (
-          <Pressable
-            key={label}
-            onPress={() => setDayOffset(off as number)}
-            style={[styles.day, dayOffset === off && { backgroundColor: colors.accent }]}
-          >
-            <Text style={styles.dayText}>{label}</Text>
-          </Pressable>
-        ))}
+        <Chip label="Gisteren" active={dayOffset === -1} onPress={() => setDayOffset(-1)} />
+        <Chip label="Vandaag" active={dayOffset === 0} onPress={() => setDayOffset(0)} />
       </View>
 
-      {top[0] ? (
-        <View style={styles.hero}>
-          <Text style={styles.heroLabel}>🏆 STaPPER van de dag</Text>
-          <Text style={styles.heroAvatar}>{top[0].avatar}</Text>
-          <Text style={styles.heroName}>{top[0].display_name}</Text>
-          <Text style={styles.heroValue}>{Number(top[0].top_speed_kmh).toFixed(1)} km/u</Text>
-        </View>
-      ) : (
-        <View style={styles.hero}>
-          <Text style={styles.heroLabel}>Nog niemand gereden… 👀</Text>
-          <Text style={styles.heroName}>Wie wordt de STaPPER van de dag?</Text>
-        </View>
-      )}
+      <Sticker shadow={colors.pink} rotate={-1.5}>
+        {top[0] ? (
+          <View style={styles.hero}>
+            <Tag color={colors.lime} rotate={-4} size={20}>
+              stapper van de dag
+            </Tag>
+            <Text style={styles.crown}>👑</Text>
+            <Text style={styles.heroAvatar}>{top[0].avatar}</Text>
+            <Text style={styles.heroName}>{top[0].display_name}</Text>
+            <Text style={styles.heroValue}>{Number(top[0].top_speed_kmh).toFixed(1)} KM/U</Text>
+          </View>
+        ) : (
+          <View style={styles.hero}>
+            <Tag color={colors.lime} rotate={-3} size={20}>
+              nog niemand gereden… 👀
+            </Tag>
+            <Title style={{ textAlign: 'center' }}>Wie claimt de kroon?</Title>
+          </View>
+        )}
+      </Sticker>
 
-      <Board title="🏁 Topsnelheid" rows={top} value={(r) => `${Number(r.top_speed_kmh).toFixed(1)} km/u`} />
-      <Board title="⚡ Hoogste gemiddelde" rows={avg} value={(r) => `${Number(r.best_avg_kmh).toFixed(1)} km/u`} />
-      <Board title="📏 Verste afstand" rows={dist} value={(r) => `${(r.total_distance_m / 1000).toFixed(2)} km`} />
+      <Board title="Topspeed" icon="⚡" color={colors.pink} rows={top} value={(r) => Number(r.top_speed_kmh).toFixed(1)} unit="km/u" />
+      <Board title="Gemiddelde" icon="🔥" color={colors.cyan} rows={avg} value={(r) => Number(r.best_avg_kmh).toFixed(1)} unit="km/u" />
+      <Board title="Afstand" icon="🛣️" color={colors.lime} rows={dist} value={(r) => (r.total_distance_m / 1000).toFixed(2)} unit="km" />
     </ScrollView>
   );
 }
 
-const medals = ['🥇', '🥈', '🥉'];
-
-function Board({ title, rows, value }: { title: string; rows: Row[]; value: (r: Row) => string }) {
+function Board({ title, icon, color, rows, value, unit }: {
+  title: string;
+  icon: string;
+  color: string;
+  rows: Row[];
+  value: (r: Row) => string;
+  unit: string;
+}) {
   return (
-    <View style={styles.card}>
-      <Text style={styles.cardTitle}>{title}</Text>
-      {rows.length === 0 && <Text style={styles.muted}>Nog geen ritten</Text>}
+    <Sticker shadow={color}>
+      <Title style={{ fontSize: 26, color }}>{icon} {title}</Title>
+      {rows.length === 0 && <Body style={{ color: colors.muted }}>Nog geen ritten</Body>}
       {rows.map((r, i) => (
-        <View key={r.user_id} style={styles.line}>
-          <Text style={styles.pos}>{medals[i] ?? `${i + 1}.`}</Text>
+        <View key={r.user_id} style={[styles.line, i === 0 && styles.lineFirst]}>
+          <Text style={[styles.pos, i === 0 && { color }]}>#{i + 1}</Text>
           <Text style={styles.name}>
             {r.avatar} {r.display_name}
           </Text>
-          <Text style={styles.value}>{value(r)}</Text>
+          <Text style={styles.value}>
+            {value(r)} <Text style={styles.unit}>{unit}</Text>
+          </Text>
         </View>
       ))}
-    </View>
+    </Sticker>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { padding: 16, gap: 14 },
-  days: { flexDirection: 'row', gap: 8, justifyContent: 'center' },
-  day: { backgroundColor: colors.card, paddingVertical: 8, paddingHorizontal: 18, borderRadius: 20 },
-  dayText: { color: colors.text, fontWeight: '700' },
-  hero: { backgroundColor: colors.card, borderRadius: 20, padding: 20, alignItems: 'center', gap: 4 },
-  heroLabel: { color: colors.accent, fontSize: 18, fontWeight: '800' },
-  heroAvatar: { fontSize: 64 },
-  heroName: { color: colors.text, fontSize: 26, fontWeight: '900', textAlign: 'center' },
-  heroValue: { color: colors.accent2, fontSize: 22, fontWeight: '800' },
-  card: { backgroundColor: colors.card, borderRadius: 14, padding: 16, gap: 8 },
-  cardTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
-  muted: { color: colors.muted },
-  line: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  pos: { fontSize: 20, width: 32, color: colors.text },
-  name: { flex: 1, color: colors.text, fontSize: 16 },
-  value: { color: colors.accent2, fontSize: 16, fontWeight: '700' },
+  wrap: { padding: 18, gap: 22, paddingBottom: 40 },
+  days: { flexDirection: 'row', gap: 10, justifyContent: 'center' },
+  hero: { alignItems: 'center', gap: 2, paddingVertical: 6 },
+  crown: { fontSize: 34, marginBottom: -14, marginTop: 6 },
+  heroAvatar: { fontSize: 72 },
+  heroName: { fontFamily: fonts.display, color: colors.text, fontSize: 44, textTransform: 'uppercase', letterSpacing: 1 },
+  heroValue: { fontFamily: fonts.display, color: colors.ink, backgroundColor: colors.lime, fontSize: 24, paddingHorizontal: 12, paddingVertical: 2, transform: [{ rotate: '-2deg' }] },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, borderTopWidth: 1, borderTopColor: colors.line },
+  lineFirst: { borderTopWidth: 0 },
+  pos: { fontFamily: fonts.display, fontSize: 22, width: 36, color: colors.muted },
+  name: { flex: 1, fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 },
+  value: { fontFamily: fonts.display, color: colors.text, fontSize: 22 },
+  unit: { fontFamily: fonts.body, color: colors.muted, fontSize: 12 },
 });

@@ -11,7 +11,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0F1226",
+        "backgroundColor": "#0B0B0F",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -40,8 +40,9 @@
           "microphonePermission": "Geluid opnemen bij je video."
         }
       ],
-      "expo-video"
+      "expo-video",
+      "expo-font"
     ],
-    "backgroundColor": "#0F1226"
+    "backgroundColor": "#0B0B0F"
   }
 }

@@ -47,3 +47,4 @@ Docs: https://docs.expo.dev/eas/index.md
 - Speed filtering logic lives in `src/lib/speed.ts` (pure, no Expo imports).
 - Database schema + RLS + storage policies: `supabase/schema.sql`. Timezone for "today" is Europe/Brussels.
 - Android-only target for now (the kids have no iPhones).
+- Visual style: "street / city vibes" for teens. Asphalt black + neon lime/pink/cyan, Anton (display, uppercase), Permanent Marker (tags), Space Grotesk (body). Reuse components from `src/ui.tsx` (Sticker, Tag, NeonButton, Chip) instead of ad-hoc styles.
