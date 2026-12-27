@@ -39,3 +39,12 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## STaPP project notes
+
+- Navigation is intentionally a simple state-based tab bar in `App.tsx` (3 screens); migrate to Expo Router if the app grows.
+- Background GPS: `src/lib/tracker.ts` defines the TaskManager task at module scope and is imported from `index.ts`. Do not move it into a component.
+- Speed filtering logic lives in `src/lib/speed.ts` (pure, no Expo imports).
+- Database schema + RLS + storage policies: `supabase/schema.sql`. Timezone for "today" is Europe/Brussels.
+- Android-only target for now (the kids have no iPhones).
+- Visual style: "street / city vibes" for teens. Asphalt black + neon lime/pink/cyan, Anton (display, uppercase), Permanent Marker (tags), Space Grotesk (body). Reuse components from `src/ui.tsx` (Sticker, Tag, NeonButton, Chip) instead of ad-hoc styles.

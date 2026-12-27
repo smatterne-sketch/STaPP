@@ -1,25 +1,51 @@
 {
   "expo": {
-    "name": "stapp",
+    "name": "STaPP",
     "slug": "stapp",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0B0B0F",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "be.smatterne.stapp"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "STaPP meet je snelheid met GPS.",
+          "locationAlwaysAndWhenInUsePermission": "STaPP blijft je snelheid meten als je telefoon in je zak zit.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Kies een foto of video om te delen.",
+          "cameraPermission": "Maak een foto of video van je rit.",
+          "microphonePermission": "Geluid opnemen bij je video."
+        }
+      ],
+      "expo-video",
+      "expo-font"
+    ],
+    "backgroundColor": "#0B0B0F",
+    "runtimeVersion": {
+      "policy": "appVersion"
     }
   }
 }
