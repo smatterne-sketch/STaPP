@@ -5,22 +5,21 @@
 $ErrorActionPreference = 'Stop'
 
 function Step($msg) { Write-Host "`n=== $msg ===" -ForegroundColor Cyan }
+# Simple helpers using $args (works in Windows PowerShell 5.1 and PowerShell 7).
 function Run {
-  param([Parameter(ValueFromRemainingArguments = $true)] $cmd)
-  $rest = if ($cmd.Length -gt 1) { $cmd[1..($cmd.Length - 1)] } else { @() }
-  & $cmd[0] @rest
-  if ($LASTEXITCODE -ne 0) { throw "Mislukt: $($cmd -join ' ')" }
+  $exe = $args[0]
+  $rest = @($args | Select-Object -Skip 1)
+  & $exe @rest
+  if ($LASTEXITCODE -ne 0) { throw "Mislukt: $($args -join ' ')" }
 }
 # Runs a native command without stopping on stderr output; returns stdout, sets $LASTEXITCODE.
 function Quiet {
-  param([Parameter(ValueFromRemainingArguments = $true)] $cmd)
+  $exe = $args[0]
+  $rest = @($args | Select-Object -Skip 1)
   $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-  try { $rest = $cmd[1..($cmd.Length - 1)]; & $cmd[0] @rest 2>$null | Out-String } finally { $ErrorActionPreference = $old }
+  try { & $exe @rest 2>$null | Out-String } finally { $ErrorActionPreference = $old }
 }
-function Eas {
-  param([Parameter(ValueFromRemainingArguments = $true)] $a)
-  Run npx --yes eas-cli@latest @a
-}
+function Eas { Run npx --yes eas-cli@latest @args }
 
 Step "1/6 Node.js controleren"
 $major = [int]((node -v).TrimStart('v').Split('.')[0])
