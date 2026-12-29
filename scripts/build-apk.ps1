@@ -6,6 +6,7 @@ $ErrorActionPreference = 'Stop'
 
 function Step($msg) { Write-Host "`n=== $msg ===" -ForegroundColor Cyan }
 # Simple helpers using $args (works in Windows PowerShell 5.1 and PowerShell 7).
+# Note: call npm.cmd / npx.cmd, not npm / npx: the npm.ps1 shim re-parses $MyInvocation.Line and breaks when called via & from a function.
 function Run {
   $exe = $args[0]
   $rest = @($args | Select-Object -Skip 1)
@@ -19,7 +20,7 @@ function Quiet {
   $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
   try { & $exe @rest 2>$null | Out-String } finally { $ErrorActionPreference = $old }
 }
-function Eas { Run npx --yes eas-cli@latest @args }
+function Eas { Run npx.cmd --yes eas-cli@latest @args }
 
 Step "1/6 Node.js controleren"
 $major = [int]((node -v).TrimStart('v').Split('.')[0])
@@ -29,10 +30,10 @@ if ($major -lt 22) {
 }
 
 Step "2/6 Pakketten installeren"
-if (Get-Command bun -ErrorAction SilentlyContinue) { Run bun install } else { Run npm install }
+if (Get-Command bun -ErrorAction SilentlyContinue) { Run bun install } else { Run npm.cmd install }
 
 Step "3/6 Inloggen bij Expo (gratis account, maak er een op expo.dev als je er nog geen hebt)"
-$null = Quiet npx --yes eas-cli@latest whoami
+$null = Quiet npx.cmd --yes eas-cli@latest whoami
 if ($LASTEXITCODE -ne 0) { Eas login }
 
 Step "4/6 Project koppelen aan Expo"
@@ -48,7 +49,7 @@ if (-not $app.expo.extra.eas.projectId) {
 }
 
 Step "5/6 Supabase-gegevens (Supabase > Project Settings > API)"
-$list = Quiet npx --yes eas-cli@latest env:list --environment preview
+$list = Quiet npx.cmd --yes eas-cli@latest env:list --environment preview
 if ($list -notmatch 'EXPO_PUBLIC_SUPABASE_URL') {
   $url = Read-Host "Plak de Project URL (https://....supabase.co)"
   $key = Read-Host "Plak de Publishable key (sb_publishable_...)"
