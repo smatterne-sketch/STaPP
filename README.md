@@ -38,7 +38,8 @@ EAS gives a download link/QR for the `.apk`. Open it on each phone → allow
 "install unknown apps" → install.
 
 ### 3. On each phone (important!)
-- Location: **"Allow all the time"**, otherwise tracking stops in the pocket.
+- Location: **"While using the app"** is enough. Start the ride with the app open; the
+  foreground service (notification) keeps tracking in the pocket.
 - Settings → Apps → STaPP → Battery → **Unrestricted** (Samsung/Xiaomi/Oppo
   otherwise kill GPS in the background).
 - Notifications allowed (the "STaPP meet je snelheid" notification keeps tracking alive).
