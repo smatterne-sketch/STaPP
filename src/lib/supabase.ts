@@ -6,6 +6,10 @@ import { createClient } from '@supabase/supabase-js';
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
+export const supabaseConfigured = Boolean(url && key);
+// Shown on the login screen to help diagnose config problems (not secret).
+export const supabaseHost = url ? url.replace(/^https?:\/\//, '') : 'NIET INGESTELD';
+
 if (!url || !key) {
   console.warn('Supabase env vars missing: copy .env.example to .env');
 }
