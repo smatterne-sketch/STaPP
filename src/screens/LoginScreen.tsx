@@ -1,8 +1,16 @@
 import { useState } from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
-import { supabase, nameToEmail } from '../lib/supabase';
+import { supabase, nameToEmail, supabaseConfigured, supabaseHost } from '../lib/supabase';
 import { colors, fonts } from '../theme';
 import { NeonButton, Tag } from '../ui';
+
+function explain(msg: string) {
+  if (!supabaseConfigured) return 'App is niet goed ingesteld: Supabase-gegevens ontbreken in deze build.';
+  if (/invalid login credentials/i.test(msg)) return 'Nope. Naam of wachtwoord klopt niet.';
+  if (/email not confirmed/i.test(msg)) return 'Account nog niet bevestigd in Supabase.';
+  if (/network|fetch/i.test(msg)) return `Geen verbinding met de server (${msg}).`;
+  return `Fout: ${msg}`;
+}
 
 export default function LoginScreen() {
   const [name, setName] = useState('');
@@ -17,7 +25,7 @@ export default function LoginScreen() {
       email: nameToEmail(name),
       password,
     });
-    if (error) setError('Nope. Naam of wachtwoord klopt niet.');
+    if (error) setError(explain(error.message));
     setBusy(false);
   }
 
@@ -40,6 +48,7 @@ export default function LoginScreen() {
         placeholder="je naam"
         placeholderTextColor={colors.muted}
         autoCapitalize="none"
+        autoCorrect={false}
         value={name}
         onChangeText={setName}
       />
@@ -53,6 +62,9 @@ export default function LoginScreen() {
       />
       {error && <Text style={styles.error}>{error}</Text>}
       <NeonButton label="Let's go →" onPress={login} busy={busy} disabled={!name || !password} style={{ marginTop: 8 }} />
+      <Text style={styles.debug}>
+        login: {name ? nameToEmail(name) : '…'} · server: {supabaseHost}
+      </Text>
     </View>
   );
 }
@@ -82,4 +94,5 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
   },
   error: { color: colors.pink, fontFamily: fonts.bodyBold, textAlign: 'center' },
+  debug: { color: colors.muted, fontFamily: fonts.body, fontSize: 11, textAlign: 'center', marginTop: 16 },
 });
