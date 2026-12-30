@@ -41,3 +41,6 @@ yarn-error.*
 /android
 
 .env
+
+# npm lockfile created on Windows laptop (project uses bun.lock)
+package-lock.json
