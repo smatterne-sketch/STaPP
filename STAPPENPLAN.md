@@ -71,7 +71,8 @@ Je hebt alleen je laptop nodig. Alles is gratis.
    - Android vraagt *"Onbekende apps installeren"* → **toestaan voor Chrome**;
    - Play Protect-waarschuwing → **Meer details → Toch installeren**.
 3. App openen en inloggen. Bij de eerste rit:
-   - Locatie → **"Altijd toestaan"** (anders stopt de meting in je broekzak);
+   - Locatie → **"Tijdens gebruik van de app"** is genoeg. Druk op START terwijl de app
+     open is, daarna mag de gsm in je zak;
    - Meldingen → **toestaan**.
 4. **Belangrijk:** Instellingen → Apps → STaPP → Batterij → **Onbeperkt**.
    (Zeker bij Samsung of Xiaomi, anders stopt de GPS na een paar minuten.)
@@ -95,6 +96,6 @@ Alleen als Craft Agent zegt *"dit heeft een nieuwe APK nodig"*, draai je opnieuw
 ## Problemen?
 - **"Naam of wachtwoord klopt niet"** → controleer in Supabase of de gebruiker
   `naam@stapp.family` heet en *confirmed* is.
-- **Snelheid blijft op 0** → even buiten gaan staan (GPS), en locatie op
-  "Altijd toestaan".
+- **Snelheid blijft op 0** → even buiten gaan staan (GPS), en locatie
+  toegestaan "tijdens gebruik van de app".
 - **Meting stopt in de zak** → batterij op "Onbeperkt" (stap 4.4).

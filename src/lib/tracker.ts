@@ -65,12 +65,13 @@ export function subscribe(l: Listener) {
   };
 }
 
+// Only "while using the app" is needed: the ride is started from the open app as an
+// Android foreground service (with notification), which keeps receiving GPS when the
+// screen is locked / phone is in a pocket. No "Allow all the time" required.
 export async function requestPermissions(): Promise<string | null> {
   const fg = await Location.requestForegroundPermissionsAsync();
-  if (fg.status !== 'granted') return 'Zonder locatie-toegang kan STaPP je snelheid niet meten.';
-  const bg = await Location.requestBackgroundPermissionsAsync();
-  if (bg.status !== 'granted')
-    return 'Kies "Altijd toestaan" bij locatie, anders stopt de meting als je telefoon in je zak zit.';
+  if (fg.status !== 'granted')
+    return 'Zonder locatie-toegang kan STaPP je snelheid niet meten. Kies "Tijdens gebruik van de app".';
   return null;
 }
 

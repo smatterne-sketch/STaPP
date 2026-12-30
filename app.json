@@ -45,8 +45,7 @@
         "expo-location",
         {
           "locationWhenInUsePermission": "STaPP meet je snelheid met GPS.",
-          "locationAlwaysAndWhenInUsePermission": "STaPP blijft je snelheid meten als je telefoon in je zak zit.",
-          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": false,
           "isAndroidForegroundServiceEnabled": true
         }
       ],
