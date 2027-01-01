@@ -1,6 +1,34 @@
 import { ReactNode } from 'react';
-import { View, Text, Pressable, StyleSheet, ViewStyle, StyleProp, TextStyle, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, StyleSheet, ViewStyle, StyleProp, TextStyle, ActivityIndicator, ImageBackground } from 'react-native';
 import { colors, fonts } from './theme';
+
+const BG = require('../assets/bg-graffiti.jpg');
+
+/**
+ * Full-screen graffiti background. The kids' names sit in the middle of the artwork,
+ * so screens using this should keep their controls at the top or bottom.
+ */
+export function Backdrop({ children, dim = 0.15 }: { children: ReactNode; dim?: number }) {
+  return (
+    <ImageBackground source={BG} resizeMode="cover" style={{ flex: 1 }}>
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: `rgba(11,11,15,${dim})` }]} />
+      {children}
+    </ImageBackground>
+  );
+}
+
+/** Dark panel that fades up from the bottom edge, so controls stay readable over the artwork. */
+export function BottomPanel({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return (
+    <View>
+      {/* faux gradient (no native gradient module needed, so this ships as an OTA update) */}
+      {[0.15, 0.35, 0.6].map((a) => (
+        <View key={a} style={{ height: 10, backgroundColor: `rgba(11,11,15,${a})` }} />
+      ))}
+      <View style={[styles.panel, style]}>{children}</View>
+    </View>
+  );
+}
 
 /** Card with a hard offset "sticker" shadow. */
 export function Sticker({
@@ -106,6 +134,7 @@ export function Chip({ label, active, onPress, color = colors.lime }: {
 }
 
 const styles = StyleSheet.create({
+  panel: { backgroundColor: 'rgba(11,11,15,0.85)', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16, gap: 10 },
   shadow: { transform: [{ translateX: 5 }, { translateY: 5 }], borderRadius: 4 },
   sticker: {
     backgroundColor: colors.card,
